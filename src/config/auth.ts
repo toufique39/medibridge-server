@@ -1,8 +1,7 @@
 
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { jwt } from "better-auth/plugins";
-
+import { admin, jwt } from "better-auth/plugins";
 import { env } from "./env.js";
 import { db, mongoClient } from "./db.js";
 
@@ -42,30 +41,48 @@ export const auth = betterAuth({
   },
 
   // Secure role assignment during registration
-  databaseHooks: {
-    user: {
-      create: {
-        before: async (user) => {
-          const requestedRole = Reflect.get(
-            user,
-            "requestedRole"
-          );
+  
 
-          const assignedRole =
-            requestedRole === "operator"
-              ? "operator"
-              : "patient";
+databaseHooks: {
+  user: {
+    create: {
+      before: async (user) => {
+        // Preserve trusted server-created admin accounts.
+        const currentRole = Reflect.get(user, "role");
 
+        if (currentRole === "admin") {
           return {
-            data: {
-              ...user,
-              role: assignedRole,
-            },
+            data: user,
           };
-        },
+        }
+
+        const requestedRole = Reflect.get(
+          user,
+          "requestedRole"
+        );
+
+        if (
+          requestedRole !== undefined &&
+          requestedRole !== "patient" &&
+          requestedRole !== "operator"
+        ) {
+          return false;
+        }
+
+        return {
+          data: {
+            ...user,
+            role:
+              requestedRole === "operator"
+                ? "operator"
+                : "patient",
+          },
+        };
       },
     },
   },
+},
+
 
   // Email and Password Authentication
   emailAndPassword: {
@@ -89,6 +106,10 @@ export const auth = betterAuth({
 
   // JWT Authentication
   plugins: [
-    jwt(),
-  ],
+  admin({
+    defaultRole: "patient",
+    adminRoles: ["admin"],
+  }),
+  jwt(),
+],
 });
