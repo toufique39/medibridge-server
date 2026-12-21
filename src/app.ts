@@ -1,0 +1,201 @@
+
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import morgan from "morgan";
+
+import { toNodeHandler } from "better-auth/node";
+
+import { auth } from "./config/auth.js";
+import { db } from "./config/db.js";
+import { env } from "./config/env.js";
+
+const app = express();
+
+
+// ========================================
+// 1. Security Middleware
+// ========================================
+
+app.use(helmet());
+
+// ========================================
+// 2. CORS Configuration
+// ========================================
+
+app.use(
+  cors({
+    origin: env.CLIENT_URL,
+    credentials: true,
+    methods: [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+      "OPTIONS",
+    ],
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+    ],
+  })
+);
+
+// ========================================
+// 3. HTTP Request Logger
+// ========================================
+
+app.use(morgan("dev"));
+
+// ========================================
+// 4. Better Auth Handler
+// ========================================
+
+// IMPORTANT:
+// Better Auth handler must be registered
+// BEFORE express.json() middleware.
+
+// Express 5:
+app.all("/api/auth/*splat", toNodeHandler(auth));
+
+// Express 4 alternative:
+// app.all("/api/auth/*", toNodeHandler(auth));
+
+// ========================================
+// 5. Body Parser
+// ========================================
+
+app.use(express.json({ limit: "1mb" }));
+
+app.use(express.urlencoded({ extended: true }));
+
+// ========================================
+// 6. Health Check API
+// ========================================
+
+app.get("/api/health", async (_req, res) => {
+  try {
+    await db.command({ ping: 1 });
+
+    return res.status(200).json({
+      success: true,
+      message: "MediBridge API is running",
+      database: "connected",
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error("Database health check failed:", error);
+
+    return res.status(503).json({
+      success: false,
+      message: "Database unavailable",
+      database: "disconnected",
+    });
+  }
+});
+
+
+
+app.get("/api/health/db", async (_req, res) => {
+    try {
+        await db.command({ ping: 1 });
+
+        return res.status(200).json({
+            success: true,
+            message: "Database is connected",
+            timestamp: new Date().toISOString(),
+        });
+    }
+    catch (error) {
+        console.error("Database health check failed:", error);
+
+        return res.status(503).json({
+            success: false,
+            message: "Database unavailable",
+            timestamp: new Date().toISOString(),
+        });
+    }
+}
+);
+
+
+app.get("/api/health/auth", async (_req, res) => {
+    try {
+        // Check if the auth instance is initialized
+        if (!auth) {
+            throw new Error("Auth instance is not initialized");
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Authentication service is running",
+            timestamp: new Date().toISOString(),
+        });
+    }
+    catch (error) {
+        console.error("Authentication health check failed:", error);
+
+        return res.status(503).json({
+            success: false,
+            message: "Authentication service unavailable",
+            timestamp: new Date().toISOString(),
+        });
+    }
+}
+);
+
+
+
+
+// ========================================
+// 7. API Root Route
+// ========================================
+
+app.get("/", (_req, res) => {
+  return res.status(200).json({
+    success: true,
+    message: "Welcome to MediBridge API",
+    version: "1.0.0",
+  });
+});
+
+// ========================================
+// 8. Not Found Handler
+// ========================================
+
+app.use((_req, res) => {
+  return res.status(404).json({
+    success: false,
+    message: "API endpoint not found",
+  });
+});
+
+// ========================================
+// 9. Global Error Handler
+// ========================================
+
+app.use(
+  (
+    error: unknown,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction
+  ) => {
+    console.error("Unhandled application error:", error);
+
+    const message =
+      env.NODE_ENV === "production"
+        ? "Internal server error"
+        : error instanceof Error
+          ? error.message
+          : "Unknown error";
+
+    return res.status(500).json({
+      success: false,
+      message,
+    });
+  }
+);
+
+export default app;

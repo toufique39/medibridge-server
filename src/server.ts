@@ -1,37 +1,136 @@
 
-import express from "express";
-import cors from "cors";
-import helmet from "helmet";
-import morgan from "morgan";
-import dotenv from "dotenv";
+import app from "./app.js";
 
-dotenv.config();
+import { env } from "./config/env.js";
 
-const app = express();
+import {
+  connectDatabase,
+  closeDatabase,
+} from "./config/db.js";
 
-const PORT = 5000;
+// ========================================
+// 1. Server Initialization
+// ========================================
 
-app.use(helmet());
+async function startServer(): Promise<void> {
+  try {
+    // Connect to MongoDB Atlas first
+    await connectDatabase();
 
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || "http://localhost:10000",
-    credentials: true,
-  })
-);
+    console.log(
+      "MongoDB Atlas connection established."
+    );
 
-app.use(express.json());
+    // ======================================
+    // 2. Start Express Server
+    // ======================================
 
-app.use(morgan("dev"));
+    const PORT = 5000;
 
-// Health Check API
-app.get("/api/health", (_req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "MediBridge API is running",
-  });
-});
+    const server = app.listen(PORT, () => {
+      console.log("-----------------------------------");
+      console.log("       MediBridge Backend");
+      console.log("-----------------------------------");
+      console.log(
+        `Environment: ${env.NODE_ENV}`
+      );
+      console.log(
+        `Server: http://localhost:${PORT}`
+      );
+      console.log(
+        `Health: http://localhost:${PORT}/api/health`
+      );
+      console.log(
+        `Auth: http://localhost:${PORT}/api/health/auth`
+      );
+      console.log("-----------------------------------");
+    });
 
-app.listen(PORT, () => {
-  console.log(`MediBridge API running on port ${PORT}`);
-});
+    // ======================================
+    // 3. Server Error Handling
+    // ======================================
+
+    server.on("error", (error) => {
+      console.error("HTTP Server Error:", error);
+      process.exitCode = 1;
+    });
+
+    // ======================================
+    // 4. Graceful Shutdown
+    // ======================================
+
+    let isShuttingDown = false;
+
+    const shutdown = async (signal: string) => {
+      if (isShuttingDown) return;
+
+      isShuttingDown = true;
+
+      console.log(
+        `\n${signal} received. Shutting down MediBridge...`
+      );
+
+      server.close(async (error) => {
+        if (error) {
+          console.error(
+            "HTTP Server shutdown error:",
+            error
+          );
+
+          process.exitCode = 1;
+        }
+
+        try {
+          await closeDatabase();
+
+          console.log(
+            "MongoDB connection closed successfully."
+          );
+
+          console.log(
+            "MediBridge server shutdown complete."
+          );
+        } catch (shutdownError) {
+          console.error(
+            "Database shutdown error:",
+            shutdownError
+          );
+
+          process.exitCode = 1;
+        }
+      });
+    };
+
+    // ======================================
+    // 5. Process Signals
+    // ======================================
+
+    process.once("SIGINT", () => {
+      void shutdown("SIGINT");
+    });
+
+    process.once("SIGTERM", () => {
+      void shutdown("SIGTERM");
+    });
+  } catch (error) {
+    console.error(
+      "Failed to start MediBridge server:",
+      error
+    );
+
+    await closeDatabase().catch((dbError) => {
+      console.error(
+        "Failed to close MongoDB connection:",
+        dbError
+      );
+    });
+
+    process.exitCode = 1;
+  }
+}
+
+// ========================================
+// 6. Run Server
+// ========================================
+
+void startServer();
