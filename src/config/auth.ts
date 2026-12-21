@@ -1,9 +1,28 @@
 
 import { betterAuth } from "better-auth";
+
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { admin, jwt } from "better-auth/plugins";
+
+import {
+  admin as adminPlugin,
+  jwt,
+} from "better-auth/plugins";
+
+import {
+  createAuthMiddleware,
+  APIError,
+} from "better-auth/api";
+
 import { env } from "./env.js";
 import { db, mongoClient } from "./db.js";
+
+import {
+  ac,
+  admin,
+  patient,
+  operator,
+} from "./permissions.js";
+
 
 export const auth = betterAuth({
   // Application information
@@ -43,22 +62,19 @@ export const auth = betterAuth({
   // Secure role assignment during registration
   
 
+
 databaseHooks: {
   user: {
     create: {
       before: async (user) => {
-        // Preserve trusted server-created admin accounts.
-        const currentRole = Reflect.get(user, "role");
-
-        if (currentRole === "admin") {
-          return {
-            data: user,
-          };
-        }
-
         const requestedRole = Reflect.get(
           user,
           "requestedRole"
+        );
+
+        const currentRole = Reflect.get(
+          user,
+          "role"
         );
 
         if (
@@ -69,13 +85,23 @@ databaseHooks: {
           return false;
         }
 
+        // Preserve trusted admin creation.
+        const assignedRole =
+          currentRole === "admin"
+            ? "admin"
+            : requestedRole === "operator"
+              ? "operator"
+              : "patient";
+
+        const {
+          requestedRole: _requestedRole,
+          ...userData
+        } = user;
+
         return {
           data: {
-            ...user,
-            role:
-              requestedRole === "operator"
-                ? "operator"
-                : "patient",
+            ...userData,
+            role: assignedRole,
           },
         };
       },
@@ -84,12 +110,47 @@ databaseHooks: {
 },
 
 
+
   // Email and Password Authentication
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
     maxPasswordLength: 128,
   },
+   
+hooks: {
+  before: createAuthMiddleware(async (ctx) => {
+    if (ctx.path !== "/sign-up/email") {
+      return;
+    }
+
+    const password = ctx.body?.password;
+
+    if (typeof password !== "string") {
+      throw new APIError("BAD_REQUEST", {
+        message: "Password is required.",
+      });
+    }
+
+    if (password.length < 6 || password.length > 128) {
+      throw new APIError("BAD_REQUEST", {
+        message: "Password must be between 6 and 128 characters.",
+      });
+    }
+
+    if (!/[A-Z]/.test(password)) {
+      throw new APIError("BAD_REQUEST", {
+        message: "Password must contain at least one uppercase letter.",
+      });
+    }
+
+    if (!/[a-z]/.test(password)) {
+      throw new APIError("BAD_REQUEST", {
+        message: "Password must contain at least one lowercase letter.",
+      });
+    }
+  }),
+},
 
   // Google OAuth
   ...(env.GOOGLE_CLIENT_ID &&
@@ -105,11 +166,31 @@ databaseHooks: {
     : {}),
 
   // JWT Authentication
-  plugins: [
-  admin({
+  
+plugins: [
+  adminPlugin({
+    ac,
+    roles: {
+      admin,
+      patient,
+      operator,
+    },
     defaultRole: "patient",
-    adminRoles: ["admin"],
   }),
-  jwt(),
+
+  jwt({
+    jwt: {
+      issuer: env.BETTER_AUTH_URL,
+      audience: env.BETTER_AUTH_URL,
+      expirationTime: "15m",
+
+      definePayload: ({ user }) => ({
+        id: user.id,
+        email: user.email,
+        role: user.role,
+      }),
+    },
+  }),
 ],
+
 });
