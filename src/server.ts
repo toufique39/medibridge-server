@@ -1,6 +1,6 @@
 
 import app from "./app.js";
-
+import { createApplicationIndexes } from "./config/database-indexes.js";
 import { env } from "./config/env.js";
 
 import {
@@ -16,6 +16,7 @@ async function startServer(): Promise<void> {
   try {
     // Connect to MongoDB Atlas first
     await connectDatabase();
+await createApplicationIndexes();
 
     console.log(
       "MongoDB Atlas connection established."
