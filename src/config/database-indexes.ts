@@ -77,14 +77,15 @@ doctorProfilesCollection.createIndex(
   }
 ),
 
-// Doctor newest sorting
+// Doctor rating sorting (public search + featured)
 doctorProfilesCollection.createIndex(
   {
     verificationStatus: 1,
-    createdAt: -1,
+    ratingAverage: -1,
+    reviewCount: -1,
   },
   {
-    name: "idx_doctor_newest",
+    name: "idx_doctor_rating",
   }
 ),
 
@@ -104,6 +105,13 @@ doctorProfilesCollection.createIndex(
       { "address.city": 1, status: 1 },
       {
         name: "idx_clinic_city_status",
+      }
+    ),
+
+    clinicsCollection.createIndex(
+      { status: 1, name: 1 },
+      {
+        name: "idx_clinic_status_name",
       }
     ),
 

@@ -3,7 +3,6 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
-
 import doctorProfileRoutes from "./routes/doctor-profile.routes.js";
 import catalogRoutes from "./routes/catalog.routes.js";
 import adminDoctorRoutes from "./routes/admin-doctor.routes.js";
@@ -16,6 +15,7 @@ import protectedRoutes from "./routes/protected.routes.js";
 import { auth } from "./config/auth.js";
 import { db } from "./config/db.js";
 import { env } from "./config/env.js";
+import publicStatsRoutes from "./routes/routes/public-stats.routes.js";
 
 const app = express();
 
@@ -24,6 +24,7 @@ app.use("/api/doctor-profile", doctorProfileRoutes);
 app.use("/api/admin/doctors", adminDoctorRoutes);
 app.use("/api", catalogRoutes);
 app.use("/api/doctors", doctorProfileRoutes);
+app.use("/api/stats", publicStatsRoutes);
 // ========================================
 // 1. Security Middleware
 // ========================================
