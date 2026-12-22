@@ -79,30 +79,31 @@ export const authenticate: RequestHandler = async (
       clockTolerance: 5,
     });
 
-    // Validate required claims
-    const userId = payload.sub;
-    const email = payload.email;
-    const role = payload.role;
+const userId = payload.sub;
+const name = payload.name;
+const email = payload.email;
+const role = payload.role;
 
-    if (
-      typeof userId !== "string" ||
-      typeof email !== "string" ||
-      !isUserRole(role)
-    ) {
-      res.status(401).json({
-        success: false,
-        message: "Invalid authentication token.",
-      });
-      return;
-    }
+if (
+  typeof userId !== "string" ||
+  typeof name !== "string" ||
+  typeof email !== "string" ||
+  !isUserRole(role)
+) {
+  res.status(401).json({
+    success: false,
+    message: "Invalid authentication token.",
+  });
 
-    // Attach verified identity to the response context.
-    res.locals.authUser = {
-      id: userId,
-      email,
-      role,
-    } satisfies AuthenticatedUser;
+  return;
+}
 
+res.locals.authUser = {
+  id: userId,
+  name,
+  email,
+  role,
+} satisfies AuthenticatedUser;
     next();
   } catch (error) {
     // Never expose token or cryptographic error details.

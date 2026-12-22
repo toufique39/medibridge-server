@@ -39,7 +39,9 @@ export const submitMyDoctorProfile: RequestHandler = async (
 
     const profile = await submitDoctorProfile(
       authUser.id,
-      parsed.data
+  authUser.name,
+  authUser.email,
+  parsed.data
     );
 
     return res.status(201).json({

@@ -90,6 +90,9 @@ export interface ClinicDocument extends BaseDocument {
   slug: string;
   description?: string;
 
+  doctorName?: string;
+doctorEmail?: string;
+
   phone: string;
   email?: string;
 

@@ -185,10 +185,10 @@ plugins: [
       expirationTime: "15m",
 
       definePayload: ({ user }) => ({
-        id: user.id,
-        email: user.email,
-        role: user.role,
-      }),
+  name: user.name,
+  email: user.email,
+  role: user.role,
+}),
     },
   }),
 ],

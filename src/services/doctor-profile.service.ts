@@ -76,6 +76,8 @@ async function validateReferences(
 
 export async function submitDoctorProfile(
   userId: string,
+  doctorName: string,
+  doctorEmail: string,
   input: DoctorProfileInput
 ): Promise<DoctorProfileDocument> {
   const existingProfile =
@@ -120,6 +122,9 @@ export async function submitDoctorProfile(
   const now = new Date();
 
   const updateData: Partial<DoctorProfileDocument> = {
+     doctorName,
+  doctorEmail,
+
     professionalTitle: input.professionalTitle,
     bio: input.bio,
 
