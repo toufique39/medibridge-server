@@ -1,15 +1,15 @@
 
 import { ObjectId } from "mongodb";
+import type {
+  DoctorProfileDocument,
+  DoctorVerificationStatus,
+} from "../types/database.types.js";
 
 import {
   doctorProfilesCollection,
   departmentsCollection,
   clinicsCollection,
 } from "../config/collections.js";
-
-import type {
-  DoctorProfileDocument,
-} from "../types/database.types.js";
 
 import type {
   DoctorProfileInput,
@@ -408,4 +408,39 @@ export async function reviewDoctorProfile(
   }
 
   return updated;
+}
+
+
+
+export async function getDoctorProfilesByStatus(
+  status: DoctorVerificationStatus,
+  page: number,
+  limit: number
+) {
+  const skip = (page - 1) * limit;
+
+  const filter = {
+    verificationStatus: status,
+  };
+
+  const [profiles, total] = await Promise.all([
+    doctorProfilesCollection
+      .find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .toArray(),
+
+    doctorProfilesCollection.countDocuments(filter),
+  ]);
+
+  return {
+    profiles,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
 }

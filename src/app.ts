@@ -5,7 +5,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 
 import doctorProfileRoutes from "./routes/doctor-profile.routes.js";
-
+import catalogRoutes from "./routes/catalog.routes.js";
 import adminDoctorRoutes from "./routes/admin-doctor.routes.js";
 
 import { AppError } from "./utils/app-error.js";
@@ -22,6 +22,7 @@ const app = express();
 app.use("/api/protected", protectedRoutes);
 app.use("/api/doctor-profile", doctorProfileRoutes);
 app.use("/api/admin/doctors", adminDoctorRoutes);
+app.use("/api", catalogRoutes);
 
 // ========================================
 // 1. Security Middleware

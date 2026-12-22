@@ -1,17 +1,24 @@
 
 import { Router } from "express";
+import {
+  getPendingDoctors,
+  getDoctorApplications,
+  reviewDoctor,
+} from "../controllers/admin-doctor.controller.js";
 
 import {
   authenticate,
   requireRole,
 } from "../middlewares/auth.middleware.js";
 
-import {
-  getPendingDoctors,
-  reviewDoctor,
-} from "../controllers/admin-doctor.controller.js";
+
 
 const router = Router();
+
+router.get(
+  "/",
+  getDoctorApplications
+);
 
 // Every route in this file is admin-only.
 router.use(authenticate, requireRole("admin"));
