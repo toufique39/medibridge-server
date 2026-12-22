@@ -5,6 +5,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 
 import { toNodeHandler } from "better-auth/node";
+import protectedRoutes from "./routes/protected.routes.js";
 
 import { auth } from "./config/auth.js";
 import { db } from "./config/db.js";
@@ -12,6 +13,7 @@ import { env } from "./config/env.js";
 
 const app = express();
 
+app.use("/api/protected", protectedRoutes);
 
 // ========================================
 // 1. Security Middleware
