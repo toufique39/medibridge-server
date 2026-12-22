@@ -5,6 +5,11 @@ import {
   authenticate,
   requireRole,
 } from "../middlewares/auth.middleware.js";
+import {
+  searchPublicDoctorsHandler,
+  getPublicDoctorHandler,
+  getFeaturedDoctors
+} from "../controllers/public-doctor.controller.js";
 
 import {
   submitMyDoctorProfile,
@@ -23,6 +28,17 @@ router.post(
   requireRole("operator"),
   submitMyDoctorProfile
 );
+
+
+// ========================================
+// Public Doctor APIs
+// ========================================
+
+router.get("/featured", getFeaturedDoctors);
+
+router.get("/search", searchPublicDoctorsHandler);
+
+router.get("/:doctorProfileId", getPublicDoctorHandler);
 
 // ========================================
 // Operator: View Own Profile

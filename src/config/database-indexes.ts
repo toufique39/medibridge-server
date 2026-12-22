@@ -66,6 +66,28 @@ doctorProfilesCollection.createIndex(
 ),
 
 
+// Doctor experience sorting
+doctorProfilesCollection.createIndex(
+  {
+    verificationStatus: 1,
+    experienceYears: -1,
+  },
+  {
+    name: "idx_doctor_experience",
+  }
+),
+
+// Doctor newest sorting
+doctorProfilesCollection.createIndex(
+  {
+    verificationStatus: 1,
+    createdAt: -1,
+  },
+  {
+    name: "idx_doctor_newest",
+  }
+),
+
     // ======================================
     // CLINIC INDEXES
     // ======================================
@@ -121,6 +143,21 @@ doctorProfilesCollection.createIndex(
     // ======================================
     // AVAILABILITY SLOT INDEXES
     // ======================================
+
+
+    // Upcoming available BDT consultation fee filtering
+availabilitySlotsCollection.createIndex(
+  {
+    status: 1,
+    currency: 1,
+    startAt: 1,
+    feeAmountMinor: 1,
+    doctorUserId: 1,
+  },
+  {
+    name: "idx_available_slot_fee_search",
+  }
+),
 
     availabilitySlotsCollection.createIndex(
       {

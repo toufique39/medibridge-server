@@ -174,3 +174,24 @@ export const getPublicDoctorHandler: RequestHandler =
       next(error);
     }
   };
+
+export const getFeaturedDoctors: RequestHandler =
+  async (_req, res, next) => {
+    try {
+      const input: DoctorSearchInput = {
+        sort: "rating_desc",
+        page: 1,
+        limit: 5,
+      };
+
+      const result = await searchDoctors(input);
+
+      return res.status(200).json({
+        success: true,
+        message: "Featured doctors retrieved successfully.",
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };

@@ -23,7 +23,7 @@ app.use("/api/protected", protectedRoutes);
 app.use("/api/doctor-profile", doctorProfileRoutes);
 app.use("/api/admin/doctors", adminDoctorRoutes);
 app.use("/api", catalogRoutes);
-
+app.use("/api/doctors", doctorProfileRoutes);
 // ========================================
 // 1. Security Middleware
 // ========================================
