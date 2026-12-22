@@ -4,6 +4,12 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 
+import doctorProfileRoutes from "./routes/doctor-profile.routes.js";
+
+import adminDoctorRoutes from "./routes/admin-doctor.routes.js";
+
+import { AppError } from "./utils/app-error.js";
+
 import { toNodeHandler } from "better-auth/node";
 import protectedRoutes from "./routes/protected.routes.js";
 
@@ -14,6 +20,8 @@ import { env } from "./config/env.js";
 const app = express();
 
 app.use("/api/protected", protectedRoutes);
+app.use("/api/doctor-profile", doctorProfileRoutes);
+app.use("/api/admin/doctors", adminDoctorRoutes);
 
 // ========================================
 // 1. Security Middleware
@@ -177,6 +185,7 @@ app.use((_req, res) => {
 // 9. Global Error Handler
 // ========================================
 
+
 app.use(
   (
     error: unknown,
@@ -184,20 +193,28 @@ app.use(
     res: express.Response,
     _next: express.NextFunction
   ) => {
-    console.error("Unhandled application error:", error);
+    console.error("Application error:", error);
 
-    const message =
-      env.NODE_ENV === "production"
+    const isAppError = error instanceof AppError;
+
+    const statusCode = isAppError
+      ? error.statusCode
+      : 500;
+
+    const message = isAppError
+      ? error.message
+      : env.NODE_ENV === "production"
         ? "Internal server error"
         : error instanceof Error
           ? error.message
           : "Unknown error";
 
-    return res.status(500).json({
+    return res.status(statusCode).json({
       success: false,
       message,
     });
   }
 );
+
 
 export default app;
