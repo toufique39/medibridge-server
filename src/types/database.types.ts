@@ -61,6 +61,8 @@ export interface DoctorProfileDocument extends BaseDocument {
 
   // Availability
   isAcceptingPatients: boolean;
+
+  suspensionReason?: string;
 }
 
 // ========================================

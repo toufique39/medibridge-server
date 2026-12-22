@@ -33,7 +33,8 @@ export async function createApplicationIndexes(): Promise<void> {
       { verificationStatus: 1, createdAt: -1 },
       {
         name: "idx_doctor_verification_created",
-      }
+      },
+      
     ),
 
     doctorProfilesCollection.createIndex(
@@ -53,6 +54,17 @@ export async function createApplicationIndexes(): Promise<void> {
         name: "idx_doctor_clinics",
       }
     ),
+doctorProfilesCollection.createIndex(
+  {
+    licenseIssuingAuthority: 1,
+    licenseNumber: 1,
+  },
+  {
+    unique: true,
+    name: "uniq_doctor_license",
+  }
+),
+
 
     // ======================================
     // CLINIC INDEXES
