@@ -8,7 +8,7 @@ import catalogRoutes from "./routes/catalog.routes.js";
 import adminDoctorRoutes from "./routes/admin-doctor.routes.js";
 import publicReviewRoutes from "./routes/public-review.routes.js";
 import { AppError } from "./utils/app-error.js";
-
+import publicClinicRoutes from "./routes/public-clinic.routes.js";
 import { toNodeHandler } from "better-auth/node";
 import protectedRoutes from "./routes/protected.routes.js";
 
@@ -26,6 +26,8 @@ app.use("/api", catalogRoutes);
 app.use("/api/doctors", doctorProfileRoutes);
 app.use("/api/stats", publicStatsRoutes);
 app.use("/api/reviews", publicReviewRoutes);
+app.use("/api/clinics", publicClinicRoutes);
+
 // ========================================
 // 1. Security Middleware
 // ========================================
