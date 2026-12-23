@@ -22,6 +22,7 @@ const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
 
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+  IMGBB_API_KEY: z.string().optional(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

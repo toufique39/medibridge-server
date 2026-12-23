@@ -17,18 +17,9 @@ import { auth } from "./config/auth.js";
 import { db } from "./config/db.js";
 import { env } from "./config/env.js";
 import publicStatsRoutes from "./routes/public-stats.routes.js";
+import profileRoutes from "./routes/profile.routes.js";
 
 const app = express();
-
-app.use("/api/protected", protectedRoutes);
-app.use("/api/doctor-profile", doctorProfileRoutes);
-app.use("/api/admin/doctors", adminDoctorRoutes);
-app.use("/api", catalogRoutes);
-app.use("/api/doctors", doctorProfileRoutes);
-app.use("/api/stats", publicStatsRoutes);
-app.use("/api/reviews", publicReviewRoutes);
-app.use("/api/clinics", publicClinicRoutes);
-app.use("/api/support-tickets", supportTicketRoutes);
 
 // ========================================
 // 1. Security Middleware
@@ -86,6 +77,23 @@ app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use(express.json({ limit: "1mb" }));
 
 app.use(express.urlencoded({ extended: true }));
+
+// ========================================
+// API Routes
+// ========================================
+// Register API routes after security, CORS, logging, and body parsing so
+// protected JSON/multipart endpoints receive those middlewares.
+
+app.use("/api/protected", protectedRoutes);
+app.use("/api/doctor-profile", doctorProfileRoutes);
+app.use("/api/admin/doctors", adminDoctorRoutes);
+app.use("/api", catalogRoutes);
+app.use("/api/doctors", doctorProfileRoutes);
+app.use("/api/stats", publicStatsRoutes);
+app.use("/api/reviews", publicReviewRoutes);
+app.use("/api/clinics", publicClinicRoutes);
+app.use("/api/support-tickets", supportTicketRoutes);
+app.use("/api/profile", profileRoutes);
 
 // ========================================
 // 6. Health Check API

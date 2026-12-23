@@ -10,6 +10,7 @@ import {
   reviewsCollection,
   wishlistsCollection,
   supportTicketsCollection,
+  userProfilesCollection,
 } from "./collections.js";
 
 export async function createApplicationIndexes(): Promise<void> {
@@ -65,6 +66,15 @@ doctorProfilesCollection.createIndex(
   }
 ),
 
+
+
+    userProfilesCollection.createIndex(
+      { userId: 1 },
+      {
+        unique: true,
+        name: "idx_user_profile_user_id",
+      },
+    ),
 
 // Doctor experience sorting
 doctorProfilesCollection.createIndex(

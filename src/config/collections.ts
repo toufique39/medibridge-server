@@ -2,6 +2,10 @@
 import { db } from "./db.js";
 
 import type {
+  UserProfileDocument,
+} from "../types/database.types.js";
+
+import type {
   DoctorProfileDocument,
   ClinicDocument,
   DepartmentDocument,
@@ -16,6 +20,10 @@ import type {
   WishlistDocument,
   SupportTicketDocument,
 } from "../types/booking.types.js";
+
+
+export const userProfilesCollection =
+  db.collection<UserProfileDocument>("userProfiles");
 
 // ========================================
 // Existing Healthcare Collections
@@ -90,3 +98,5 @@ export const supportTicketsCollection =
   db.collection<SupportTicketDocument>(
     "support_tickets"
   );
+
+

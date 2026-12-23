@@ -138,3 +138,9 @@ export interface SupportTicketDocument extends BaseDocument {
   status: SupportTicketStatus;
   source: "contact_page";
 }
+
+export interface UserProfileDocument extends BaseDocument {
+  userId: string;
+  phone: string;
+  bio: string;
+}
