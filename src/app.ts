@@ -20,6 +20,8 @@ import publicStatsRoutes from "./routes/public-stats.routes.js";
 import profileRoutes from "./routes/profile.routes.js";
 import patientAppointmentRoutes from "./routes/patient-appointment.routes.js";
 import patientPaymentRoutes from "./routes/patient-payment.routes.js";
+import { downloadPatientReceiptHandler } from "./controllers/patient-receipt.controller.js";
+import router from "./routes/patient-payment.routes.js";
 
 
 
@@ -103,8 +105,10 @@ app.use("/api/support-tickets", supportTicketRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/appointments", patientAppointmentRoutes);
 app.use("/api/payments", patientPaymentRoutes);
-
-
+router.get(
+  "/:paymentId/receipt",
+  downloadPatientReceiptHandler,
+);
 
 
 

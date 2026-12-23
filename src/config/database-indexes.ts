@@ -311,7 +311,7 @@ availabilitySlotsCollection.createIndex(
   options: {
     name: "idx_payment_patient_created",
   },
-}
+},
     // ======================================
     // PRESCRIPTION INDEXES
     // ======================================

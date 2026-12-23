@@ -9,6 +9,7 @@ import {
   authenticate,
   requireRole,
 } from "../middlewares/auth.middleware.js";
+import { getPatientDashboardSummaryHandler } from "../controllers/patient-dashboard.controller.js";
 
 const router = Router();
 
@@ -22,6 +23,10 @@ router.get("/me", getMyAppointmentsHandler);
 router.patch(
   "/:appointmentId/cancel",
   cancelMyPendingAppointmentHandler,
+);
+router.get(
+  "/dashboard-summary",
+  getPatientDashboardSummaryHandler,
 );
 
 export default router;
