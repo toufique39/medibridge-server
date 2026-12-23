@@ -18,6 +18,13 @@ import { db } from "./config/db.js";
 import { env } from "./config/env.js";
 import publicStatsRoutes from "./routes/public-stats.routes.js";
 import profileRoutes from "./routes/profile.routes.js";
+import patientAppointmentRoutes from "./routes/patient-appointment.routes.js";
+import patientPaymentRoutes from "./routes/patient-payment.routes.js";
+
+
+
+
+
 
 const app = express();
 
@@ -94,6 +101,12 @@ app.use("/api/reviews", publicReviewRoutes);
 app.use("/api/clinics", publicClinicRoutes);
 app.use("/api/support-tickets", supportTicketRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/appointments", patientAppointmentRoutes);
+app.use("/api/payments", patientPaymentRoutes);
+
+
+
+
 
 // ========================================
 // 6. Health Check API

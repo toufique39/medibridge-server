@@ -13,6 +13,7 @@ import {
 
 import {
   appointmentsCollection,
+  availabilitySlotsCollection,
 } from "../config/collections.js";
 
 const ALLOWED_FILTERS: PatientAppointmentFilter[] = [
@@ -121,7 +122,7 @@ export const cancelMyPendingAppointmentHandler: RequestHandler = async (
     const now = new Date();
 
     // Atomic ownership + status + payment check.
-    const result = await appointmentsCollection.updateOne(
+    const appointment = await appointmentsCollection.findOneAndUpdate(
       {
         _id: new ObjectId(appointmentId),
         patientUserId: authUser.id,
@@ -138,16 +139,35 @@ export const cancelMyPendingAppointmentHandler: RequestHandler = async (
           cancellationReason: "Cancelled by patient",
           updatedAt: now,
         },
+        $unset: {
+          holdExpiresAt: "",
+        },
+      },
+      {
+        returnDocument: "after",
       },
     );
 
-    if (result.modifiedCount !== 1) {
+    if (!appointment) {
       return res.status(404).json({
         success: false,
         message:
           "Appointment not found or it is no longer eligible for cancellation.",
       });
     }
+
+    // Make the released slot bookable again.
+    await availabilitySlotsCollection.updateOne(
+      {
+        _id: appointment.slotId,
+      },
+      {
+        $set: {
+          status: "available",
+          updatedAt: now,
+        },
+      },
+    );
 
     return res.status(200).json({
       success: true,

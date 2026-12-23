@@ -146,6 +146,8 @@ export interface PaymentDocument
   refundedAt?: Date;
 
   failureReason?: string;
+createdAt: Date;
+updatedAt: Date;
 }
 
 // ========================================

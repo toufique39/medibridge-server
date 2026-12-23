@@ -305,7 +305,13 @@ availabilitySlotsCollection.createIndex(
         name: "uniq_provider_transaction",
       }
     ),
-
+{
+  collection: paymentsCollection,
+  index: { patientUserId: 1, createdAt: -1 },
+  options: {
+    name: "idx_payment_patient_created",
+  },
+}
     // ======================================
     // PRESCRIPTION INDEXES
     // ======================================
