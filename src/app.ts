@@ -11,6 +11,7 @@ import { AppError } from "./utils/app-error.js";
 import publicClinicRoutes from "./routes/public-clinic.routes.js";
 import { toNodeHandler } from "better-auth/node";
 import protectedRoutes from "./routes/protected.routes.js";
+import supportTicketRoutes from "./routes/support-ticket.routes.js";
 
 import { auth } from "./config/auth.js";
 import { db } from "./config/db.js";
@@ -27,6 +28,7 @@ app.use("/api/doctors", doctorProfileRoutes);
 app.use("/api/stats", publicStatsRoutes);
 app.use("/api/reviews", publicReviewRoutes);
 app.use("/api/clinics", publicClinicRoutes);
+app.use("/api/support-tickets", supportTicketRoutes);
 
 // ========================================
 // 1. Security Middleware

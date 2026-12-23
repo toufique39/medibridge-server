@@ -123,3 +123,18 @@ export interface DepartmentDocument extends BaseDocument {
   isActive: boolean;
   sortOrder: number;
 }
+
+
+export type SupportTicketStatus =
+  | "open"
+  | "in_progress"
+  | "resolved";
+
+export interface SupportTicketDocument extends BaseDocument {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: SupportTicketStatus;
+  source: "contact_page";
+}
