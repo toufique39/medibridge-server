@@ -6,7 +6,7 @@ import morgan from "morgan";
 import doctorProfileRoutes from "./routes/doctor-profile.routes.js";
 import catalogRoutes from "./routes/catalog.routes.js";
 import adminDoctorRoutes from "./routes/admin-doctor.routes.js";
-
+import publicReviewRoutes from "./routes/public-review.routes.js";
 import { AppError } from "./utils/app-error.js";
 
 import { toNodeHandler } from "better-auth/node";
@@ -15,7 +15,7 @@ import protectedRoutes from "./routes/protected.routes.js";
 import { auth } from "./config/auth.js";
 import { db } from "./config/db.js";
 import { env } from "./config/env.js";
-import publicStatsRoutes from "./routes/routes/public-stats.routes.js";
+import publicStatsRoutes from "./routes/public-stats.routes.js";
 
 const app = express();
 
@@ -25,6 +25,7 @@ app.use("/api/admin/doctors", adminDoctorRoutes);
 app.use("/api", catalogRoutes);
 app.use("/api/doctors", doctorProfileRoutes);
 app.use("/api/stats", publicStatsRoutes);
+app.use("/api/reviews", publicReviewRoutes);
 // ========================================
 // 1. Security Middleware
 // ========================================

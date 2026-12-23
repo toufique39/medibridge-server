@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getPublicPlatformStats } from "../../controllers/public-stats.controller.js";
+import { getPublicPlatformStats } from "../controllers/public-stats.controller.js";
 
 const router = Router();
 

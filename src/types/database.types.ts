@@ -89,7 +89,8 @@ export interface ClinicDocument extends BaseDocument {
   name: string;
   slug: string;
   description?: string;
-
+isPublished: boolean;
+ 
   doctorName?: string;
 doctorEmail?: string;
 

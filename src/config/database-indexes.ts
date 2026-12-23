@@ -351,6 +351,12 @@ availabilitySlotsCollection.createIndex(
       }
     ),
 
+    {
+  collection: reviewsCollection,
+  index: { isPublished: 1, createdAt: -1 },
+  options: { name: "idx_public_reviews_created" },
+},
+
     // ======================================
     // WISHLIST INDEXES
     // ======================================
