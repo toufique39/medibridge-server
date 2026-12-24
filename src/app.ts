@@ -22,6 +22,7 @@ import patientAppointmentRoutes from "./routes/patient-appointment.routes.js";
 import patientPaymentRoutes from "./routes/patient-payment.routes.js";
 import { downloadPatientReceiptHandler } from "./controllers/patient-receipt.controller.js";
 import router from "./routes/patient-payment.routes.js";
+import availabilitySlotRoutes from "./routes/availability-slot.routes.js";
 
 
 
@@ -105,12 +106,7 @@ app.use("/api/support-tickets", supportTicketRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/appointments", patientAppointmentRoutes);
 app.use("/api/payments", patientPaymentRoutes);
-router.get(
-  "/:paymentId/receipt",
-  downloadPatientReceiptHandler,
-);
-
-
+app.use("/api/slots", availabilitySlotRoutes);
 
 // ========================================
 // 6. Health Check API
